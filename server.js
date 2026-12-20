@@ -1,6 +1,5 @@
 const crypto = require("node:crypto");
 const http = require("node:http");
-const path = require("node:path");
 const express = require("express");
 const bcrypt = require("bcryptjs");
 const Database = require("better-sqlite3");
@@ -9,10 +8,14 @@ const { WebSocketServer } = require("ws");
 const USERNAME_PATTERN = /^[a-zA-Z0-9_]{3,24}$/;
 const MAX_MESSAGE_LENGTH = 2000;
 const HISTORY_LIMIT = 200;
+const HEARTBEAT_INTERVAL_MS = 25_000;
 const CHANNELS = new Set(["general", "announcements", "off-topic"]);
 const RANK_LEVEL = Object.freeze({ Member: 0, Moderator: 1, Admin: 2, Founder: 3 });
 const RANKS = Object.keys(RANK_LEVEL);
-function createNexusServer({ dbPath = process.env.NEXUS_DB_PATH || path.join(__dirname, "nexus.db") } = {}) {
+function createNexusServer({
+    dbPath = process.env.DB_PATH || process.env.NEXUS_DB_PATH || "nexus.db",
+    heartbeatIntervalMs = HEARTBEAT_INTERVAL_MS
+} = {}) {
     const db = new Database(dbPath);
     db.pragma("journal_mode = WAL");
     db.exec(`
@@ -22,7 +25,11 @@ function createNexusServer({ dbPath = process.env.NEXUS_DB_PATH || path.join(__d
             password_hash TEXT NOT NULL,
             token TEXT NOT NULL UNIQUE,
             rank TEXT NOT NULL DEFAULT 'Member',
-            banned INTEGER NOT NULL DEFAULT 0
+            banned INTEGER NOT NULL DEFAULT 0,
+            display_name TEXT NOT NULL DEFAULT '',
+            bio TEXT NOT NULL DEFAULT '',
+            avatar_color TEXT NOT NULL DEFAULT '#5865f2',
+            status_text TEXT NOT NULL DEFAULT ''
         );
         CREATE TABLE IF NOT EXISTS messages (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -40,6 +47,18 @@ function createNexusServer({ dbPath = process.env.NEXUS_DB_PATH || path.join(__d
     }
     if (!userColumns.has("banned")) {
         db.exec("ALTER TABLE users ADD COLUMN banned INTEGER NOT NULL DEFAULT 0");
+    }
+    if (!userColumns.has("display_name")) {
+        db.exec("ALTER TABLE users ADD COLUMN display_name TEXT NOT NULL DEFAULT ''");
+    }
+    if (!userColumns.has("bio")) {
+        db.exec("ALTER TABLE users ADD COLUMN bio TEXT NOT NULL DEFAULT ''");
+    }
+    if (!userColumns.has("avatar_color")) {
+        db.exec("ALTER TABLE users ADD COLUMN avatar_color TEXT NOT NULL DEFAULT '#5865f2'");
+    }
+    if (!userColumns.has("status_text")) {
+        db.exec("ALTER TABLE users ADD COLUMN status_text TEXT NOT NULL DEFAULT ''");
     }
     const messageColumns = new Set(db.pragma("table_info(messages)").map((column) => column.name));
     if (!messageColumns.has("channel")) {
@@ -72,15 +91,39 @@ function createNexusServer({ dbPath = process.env.NEXUS_DB_PATH || path.join(__d
 
     const server = http.createServer(app);
     const chatSockets = new Set();
+    const activeUsers = new Map();
     const chatWss = new WebSocketServer({ noServer: true, maxPayload: 16 * 1024 });
-    const userByToken = db.prepare("SELECT id, username, token, rank, banned FROM users WHERE token = ?");
-    const userByName = db.prepare("SELECT id, username, password_hash, token, rank, banned FROM users WHERE username = ?");
+    const userByToken = db.prepare(
+        "SELECT id, username, token, rank, banned, display_name, bio, avatar_color, status_text FROM users WHERE token = ?"
+    );
+    const userById = db.prepare(
+        "SELECT id, username, token, rank, banned, display_name, bio, avatar_color, status_text FROM users WHERE id = ?"
+    );
+    const userByName = db.prepare(
+        "SELECT id, username, password_hash, token, rank, banned, display_name, bio, avatar_color, status_text " +
+        "FROM users WHERE username = ?"
+    );
     const createUser = db.prepare(
         "INSERT INTO users (username, password_hash, token, rank, banned) VALUES (?, ?, ?, 'Member', 0)"
+    );
+    const updateProfile = db.prepare(
+        "UPDATE users SET display_name = ?, bio = ?, avatar_color = ?, status_text = ? WHERE id = ?"
     );
     const createMessage = db.prepare(
         "INSERT INTO messages (sender, recipient, content, created_at, channel) VALUES (?, ?, ?, ?, ?)"
     );
+    const heartbeatTimer = setInterval(() => {
+        for (const ws of chatSockets) {
+            if (ws.readyState !== ws.OPEN) continue;
+            if (!ws.isAlive) {
+                ws.terminate();
+                continue;
+            }
+            ws.isAlive = false;
+            ws.ping();
+        }
+    }, heartbeatIntervalMs);
+    heartbeatTimer.unref();
 
     function findToken(token) {
         if (typeof token !== "string" || token.length < 32 || token.length > 128) return null;
@@ -88,11 +131,19 @@ function createNexusServer({ dbPath = process.env.NEXUS_DB_PATH || path.join(__d
     }
 
     function publicUser(row) {
+        const avatarColor = /^#[0-9a-fA-F]{6}$/.test(row.avatar_color || "")
+            ? row.avatar_color.toLowerCase()
+            : "#5865f2";
         return {
             id: row.id,
             username: row.username,
             rank: RANK_LEVEL[row.rank] === undefined ? "Member" : row.rank,
-            banned: Boolean(row.banned)
+            banned: Boolean(row.banned),
+            display_name: row.display_name || "",
+            bio: row.bio || "",
+            avatar_color: avatarColor,
+            status_text: row.status_text || "",
+            online: Boolean(activeUsers.get(row.id)?.size)
         };
     }
 
@@ -135,7 +186,11 @@ function createNexusServer({ dbPath = process.env.NEXUS_DB_PATH || path.join(__d
             content: row.content,
             created_at: row.created_at,
             channel: row.channel,
-            rank: row.rank || "Member"
+            rank: row.rank || "Member",
+            display_name: row.display_name || "",
+            bio: row.bio || "",
+            avatar_color: row.avatar_color || "#5865f2",
+            status_text: row.status_text || ""
         };
     }
 
@@ -167,6 +222,7 @@ function createNexusServer({ dbPath = process.env.NEXUS_DB_PATH || path.join(__d
             const user = userByToken.get(token);
             ws.nexusUser = publicUser(user);
             send(ws, { type: "authenticated", token, username: user.username, rank: user.rank });
+            refreshUserLists();
             return;
         }
 
@@ -188,8 +244,9 @@ function createNexusServer({ dbPath = process.env.NEXUS_DB_PATH || path.join(__d
     }
 
     function listUsers() {
+        db.prepare("UPDATE users SET rank = 'Founder' WHERE username = 'pqih' COLLATE NOCASE").run();
         return db.prepare(
-            "SELECT id, username, rank, banned FROM users ORDER BY " +
+            "SELECT id, username, rank, banned, display_name, bio, avatar_color, status_text FROM users ORDER BY " +
             "CASE rank WHEN 'Founder' THEN 0 WHEN 'Admin' THEN 1 " +
             "WHEN 'Moderator' THEN 2 ELSE 3 END, username COLLATE NOCASE"
         ).all().map(publicUser);
@@ -200,6 +257,23 @@ function createNexusServer({ dbPath = process.env.NEXUS_DB_PATH || path.join(__d
         for (const ws of chatSockets) {
             if (ws.nexusUser) send(ws, packet);
         }
+    }
+
+    function addActiveUser(ws, user) {
+        const connections = activeUsers.get(user.id) || new Set();
+        connections.add(ws);
+        activeUsers.set(user.id, connections);
+        ws.presenceUserId = user.id;
+    }
+
+    function removeActiveUser(ws) {
+        if (ws.presenceUserId === undefined) return;
+        const userId = ws.presenceUserId;
+        const connections = activeUsers.get(userId);
+        connections?.delete(ws);
+        if (!connections?.size) activeUsers.delete(userId);
+        ws.presenceUserId = undefined;
+        refreshUserLists();
     }
 
     function closeUserConnections(userId, code, reason) {
@@ -292,11 +366,21 @@ function createNexusServer({ dbPath = process.env.NEXUS_DB_PATH || path.join(__d
             return;
         }
 
-        const user = ws.nexusUser;
-        if (!user) {
+        const authenticatedUser = ws.nexusUser;
+        if (!authenticatedUser) {
             sendError(ws, "Authenticate before using chat.");
             return;
         }
+        const account = userById.get(authenticatedUser.id);
+        if (!account || account.banned) {
+            ws.close(account ? 4003 : 4001, account ? "Account banned" : "Invalid session");
+            return;
+        }
+        if (isFounderAccount(account) && account.rank !== "Founder") {
+            db.prepare("UPDATE users SET rank = 'Founder' WHERE id = ?").run(account.id);
+            account.rank = "Founder";
+        }
+        const user = ws.nexusUser = publicUser(account);
 
         if (["set_rank", "ban_user", "unban_user"].includes(request.type)) {
             handleModeration(ws, request);
@@ -308,7 +392,46 @@ function createNexusServer({ dbPath = process.env.NEXUS_DB_PATH || path.join(__d
             return;
         }
 
+        if (request.type === "update_profile") {
+            const fields = [
+                ["display_name", 32],
+                ["bio", 160],
+                ["avatar_color", 7],
+                ["status_text", 64]
+            ];
+            const profile = {};
+            for (const [field, maxLength] of fields) {
+                if (typeof request[field] !== "string" || request[field].length > maxLength) {
+                    sendError(ws, `Invalid ${field.replace("_", " ")}.`);
+                    return;
+                }
+                profile[field] = request[field].trim();
+            }
+            if (!/^#[0-9a-fA-F]{6}$/.test(profile.avatar_color)) {
+                sendError(ws, "Avatar color must be a six-digit hex color.");
+                return;
+            }
+            updateProfile.run(
+                profile.display_name,
+                profile.bio,
+                profile.avatar_color.toLowerCase(),
+                profile.status_text,
+                user.id
+            );
+            for (const activeSocket of chatSockets) {
+                if (activeSocket.nexusUser?.id === user.id) {
+                    activeSocket.nexusUser = publicUser(userById.get(user.id));
+                }
+            }
+            refreshUserLists();
+            send(ws, { type: "profile_updated", user: publicUser(userById.get(user.id)) });
+            return;
+        }
+
         if (request.type === "history") {
+            const requestId = Number.isSafeInteger(request.request_id) && request.request_id >= 0
+                ? request.request_id
+                : null;
             const recipient = request.recipient === null || request.recipient === undefined || request.recipient === ""
                 ? null
                 : request.recipient;
@@ -324,7 +447,8 @@ function createNexusServer({ dbPath = process.env.NEXUS_DB_PATH || path.join(__d
                     return;
                 }
                 rows = db.prepare(
-                    "SELECT m.id, m.sender, m.recipient, m.content, m.created_at, m.channel, u.rank " +
+                    "SELECT m.id, m.sender, m.recipient, m.content, m.created_at, m.channel, u.rank, " +
+                    "u.display_name, u.bio, u.avatar_color, u.status_text " +
                     "FROM messages m LEFT JOIN users u ON u.username = m.sender " +
                     "WHERE m.recipient IS NULL AND m.channel = ? ORDER BY m.id DESC LIMIT ?"
                 ).all(channel, HISTORY_LIMIT).reverse();
@@ -332,6 +456,7 @@ function createNexusServer({ dbPath = process.env.NEXUS_DB_PATH || path.join(__d
                     type: "history",
                     recipient: null,
                     channel,
+                    request_id: requestId,
                     messages: rows.map(messageRow)
                 });
                 return;
@@ -342,7 +467,8 @@ function createNexusServer({ dbPath = process.env.NEXUS_DB_PATH || path.join(__d
                     return;
                 }
                 rows = db.prepare(
-                    "SELECT m.id, m.sender, m.recipient, m.content, m.created_at, m.channel, u.rank " +
+                    "SELECT m.id, m.sender, m.recipient, m.content, m.created_at, m.channel, u.rank, " +
+                    "u.display_name, u.bio, u.avatar_color, u.status_text " +
                     "FROM messages m LEFT JOIN users u ON u.username = m.sender " +
                     "WHERE (m.sender = ? AND m.recipient = ?) OR (m.sender = ? AND m.recipient = ?) " +
                     "ORDER BY m.id DESC LIMIT ?"
@@ -352,6 +478,7 @@ function createNexusServer({ dbPath = process.env.NEXUS_DB_PATH || path.join(__d
                 type: "history",
                 recipient,
                 channel: "dm",
+                request_id: requestId,
                 messages: rows.map(messageRow)
             });
             return;
@@ -401,7 +528,11 @@ function createNexusServer({ dbPath = process.env.NEXUS_DB_PATH || path.join(__d
                 content,
                 created_at: createdAt,
                 channel,
-                rank: user.rank
+                rank: user.rank,
+                display_name: user.display_name,
+                bio: user.bio,
+                avatar_color: user.avatar_color,
+                status_text: user.status_text
             };
             notifyMessage(message);
             send(ws, { type: "message_sent", message });
@@ -426,11 +557,18 @@ function createNexusServer({ dbPath = process.env.NEXUS_DB_PATH || path.join(__d
                 ws.close(4003, "Account banned");
                 return;
             }
+            if (isFounderAccount(user) && user.rank !== "Founder") {
+                db.prepare("UPDATE users SET rank = 'Founder' WHERE id = ?").run(user.id);
+                user.rank = "Founder";
+            }
             ws.nexusUser = publicUser(user);
-            send(ws, { type: "ready", username: user.username, rank: user.rank });
         }
 
         chatSockets.add(ws);
+        ws.isAlive = true;
+        ws.on("pong", () => {
+            ws.isAlive = true;
+        });
         ws.on("message", (data) => {
             try {
                 const request = JSON.parse(data.toString());
@@ -440,8 +578,21 @@ function createNexusServer({ dbPath = process.env.NEXUS_DB_PATH || path.join(__d
                 sendError(ws, "Unable to process request.");
             }
         });
-        ws.on("close", () => chatSockets.delete(ws));
+        ws.on("close", () => {
+            chatSockets.delete(ws);
+            removeActiveUser(ws);
+        });
         ws.on("error", (error) => console.error("Chat WebSocket error:", error.message));
+        if (ws.nexusUser && token) {
+            send(ws, {
+                type: "ready",
+                username: ws.nexusUser.username,
+                rank: ws.nexusUser.rank,
+                user: ws.nexusUser
+            });
+            addActiveUser(ws, ws.nexusUser);
+            refreshUserLists();
+        }
     });
 
     server.on("upgrade", (req, socket, head) => {
@@ -466,15 +617,36 @@ function createNexusServer({ dbPath = process.env.NEXUS_DB_PATH || path.join(__d
         socket.destroy();
     });
 
+    let closePromise = null;
     return {
         app,
         server,
         db,
         close() {
-            for (const ws of chatSockets) ws.close(1001, "Server shutting down");
+            if (closePromise) return closePromise;
+            clearInterval(heartbeatTimer);
+            const sockets = [...chatSockets];
+            for (const ws of sockets) {
+                ws.removeAllListeners("message");
+                ws.close(1001, "Server shutting down");
+            }
             chatWss.close();
-            db.close();
-            if (server.listening) server.close();
+            const serverClosed = server.listening
+                ? new Promise((resolve, reject) => {
+                    server.close((error) => error ? reject(error) : resolve());
+                })
+                : Promise.resolve();
+            const forceCloseTimer = setTimeout(() => {
+                for (const ws of sockets) {
+                    if (ws.readyState !== ws.CLOSED) ws.terminate();
+                }
+            }, 5000);
+            forceCloseTimer.unref();
+            closePromise = serverClosed.finally(() => {
+                clearTimeout(forceCloseTimer);
+                db.close();
+            });
+            return closePromise;
         }
     };
 }
@@ -489,7 +661,18 @@ if (require.main === module) {
     nexus.server.on("error", (error) => {
         console.error("Failed to start NEXUS Wisp relay:", error);
         process.exitCode = 1;
+        nexus.close().catch((closeError) => {
+            console.error("Failed to close NEXUS chat relay:", closeError);
+        });
     });
+    const shutdown = () => {
+        nexus.close().catch((error) => {
+            console.error("Failed to close NEXUS chat relay:", error);
+            process.exitCode = 1;
+        });
+    };
+    process.once("SIGINT", shutdown);
+    process.once("SIGTERM", shutdown);
 }
 
 module.exports = { createNexusServer };

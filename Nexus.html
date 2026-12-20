@@ -3,7 +3,7 @@
 
 <head>
     <script>
-        const CHAT_RELAY_URL = "wss://laughing-orbit-9669g9w599rfp7vj-3000.app.github.dev/chat";
+        const CHAT_RELAY_URL = "wss://nexus-production-ac1aeb72.up.railway.app/chat";
     </script>
 
     <!-- Vendored acorn 8.19.0 + acorn-walk 8.3.5 (MIT), minified. Powers the
@@ -7423,6 +7423,7 @@
             color: #edf2f7; font: 15px/1.5 system-ui, sans-serif;
         }
         #nexus-auth-gate[hidden], #nexus-chat[hidden], #nexus-chat [hidden] { display: none !important; }
+        #settingsWispRow[hidden] { display: none !important; }
         #nexus-auth-gate .nexus-auth-card {
             width: min(440px, 100%); padding: 30px; border: 1px solid #293547;
             border-radius: 16px; background: rgba(15, 20, 29, .97);
@@ -7459,7 +7460,8 @@
         }
         #nexus-chat button { color: inherit; }
         #nexus-chat .nexus-sidebar {
-            min-width: 0; overflow-y: auto; background: #2b2d31; padding: 14px 10px;
+            display: flex; min-width: 0; flex-direction: column; overflow-y: auto;
+            background: #2b2d31; padding: 14px 10px;
         }
         #nexus-chat .nexus-brand {
             display: flex; align-items: center; gap: 9px; padding: 5px 8px 17px;
@@ -7534,6 +7536,60 @@
             display: grid; width: 27px; height: 27px; flex: 0 0 27px; place-items: center;
             border-radius: 50%; background: #454950; color: #dbdee1; font-size: 11px; font-weight: 700;
         }
+        #nexus-chat .nexus-user-details { display: flex; min-width: 0; flex-direction: column; gap: 1px; }
+        #nexus-chat .nexus-user-display { overflow: hidden; color: #dbdee1; text-overflow: ellipsis; white-space: nowrap; }
+        #nexus-chat .nexus-user-handle, #nexus-chat .nexus-profile-extra {
+            overflow: hidden; color: #949ba4; font-size: 10px; text-overflow: ellipsis; white-space: nowrap;
+        }
+        #nexus-chat .nexus-user-presence {
+            width: 8px; height: 8px; margin-left: auto; flex: 0 0 8px; border-radius: 50%;
+            background: #80848e;
+        }
+        #nexus-chat .nexus-user-presence.online { background: #23a55a; }
+        #nexus-chat .nexus-user-button.offline { opacity: .58; }
+        #nexus-chat .nexus-user-button.offline .nexus-user-presence { background: #80848e; }
+        #nexus-chat .nexus-member-rank { margin: 0 6px 5px 8px; color: #949ba4; font-size: 10px; }
+        #nexus-chat .nexus-member-bio { overflow: hidden; color: #949ba4; font-size: 10px; text-overflow: ellipsis; }
+        #nexus-chat .nexus-userbar {
+            display: flex; align-items: center; gap: 8px; margin: auto -2px -4px; padding: 9px 5px 4px;
+            border-top: 1px solid #202127; background: #232428;
+        }
+        #nexus-chat .nexus-userbar-info { display: flex; min-width: 0; flex: 1; flex-direction: column; }
+        #nexus-chat .nexus-profile-settings {
+            position: absolute; inset: 0; z-index: 6; display: grid; place-items: center;
+            padding: 18px; background: #08090bd0;
+        }
+        #nexus-chat .nexus-profile-settings[hidden] { display: none; }
+        #nexus-chat .nexus-profile-settings-content {
+            width: min(440px, 100%); max-height: 90%; overflow: auto; padding: 20px;
+            border: 1px solid #444750; border-radius: 10px; background: #232428;
+        }
+        #nexus-chat .nexus-profile-settings-content h3 { margin: 0 0 12px; color: #f2f3f5; }
+        #nexus-chat .nexus-profile-settings-content label {
+            display: block; margin: 11px 0 4px; color: #b5bac1; font-size: 12px;
+        }
+        #nexus-chat .nexus-profile-settings-content input:not([type="color"]),
+        #nexus-chat .nexus-profile-settings-content textarea {
+            box-sizing: border-box; width: 100%; padding: 8px; border: 1px solid #444750;
+            border-radius: 6px; background: #17181c; color: #f2f3f5; font: inherit;
+        }
+        #nexus-chat .nexus-profile-settings-content textarea { min-height: 74px; resize: vertical; }
+        #nexus-chat .nexus-color-options { display: flex; align-items: center; gap: 8px; }
+        #nexus-chat .nexus-color-swatch {
+            width: 24px; height: 24px; padding: 0; border: 2px solid #fff5 !important;
+            border-radius: 50% !important;
+        }
+        #nexus-chat .nexus-profile-settings-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+        #nexus-chat .nexus-member-card-avatar {
+            display: grid; width: 58px; height: 58px; margin: 0 0 10px; place-items: center;
+            border-radius: 50%; color: #fff; font-size: 22px; font-weight: 800;
+        }
+        #nexus-chat .nexus-member-card-handle { margin-top: -3px !important; color: #b5bac1 !important; }
+        #nexus-chat .nexus-message-member {
+            padding: 0; border: 0 !important; background: transparent !important; color: inherit;
+            font-weight: 700; cursor: pointer;
+        }
+        #nexus-chat .nexus-message-member:hover { text-decoration: underline; }
         #nexus-chat .nexus-banned-label { color: #ed4245; font-size: 9px; font-weight: 800; }
         #nexus-chat .nexus-member-card {
             position: absolute; inset: 0; z-index: 5; display: grid; place-items: center;
@@ -7606,6 +7662,14 @@
             <button class="nexus-nav-button" type="button" data-channel="off-topic"><span class="nexus-channel-symbol">#</span>off-topic</button>
             <div class="nexus-section-label">Direct messages</div>
             <div id="nexus-dm-list"></div>
+            <div class="nexus-userbar">
+                <span id="nexus-userbar-avatar" class="nexus-user-avatar"></span>
+                <div class="nexus-userbar-info">
+                    <span id="nexus-userbar-name" class="nexus-user-display"></span>
+                    <span id="nexus-userbar-handle" class="nexus-user-handle"></span>
+                </div>
+                <button id="nexus-profile-settings-open" type="button" aria-label="Profile settings">⚙</button>
+            </div>
         </nav>
         <main class="nexus-chat-main">
             <header class="nexus-chat-head">
@@ -7631,8 +7695,12 @@
         <div id="nexus-member-card" class="nexus-member-card" role="dialog" aria-modal="true" aria-labelledby="nexus-member-card-name" hidden>
             <section class="nexus-member-card-content">
                 <button id="nexus-member-card-close" class="nexus-member-card-close" type="button" aria-label="Close">×</button>
+                <div id="nexus-member-card-avatar" class="nexus-member-card-avatar"></div>
                 <h3 id="nexus-member-card-name"></h3>
+                <p id="nexus-member-card-handle" class="nexus-member-card-handle"></p>
                 <p id="nexus-member-card-rank"></p>
+                <p id="nexus-member-card-status"></p>
+                <p id="nexus-member-card-bio"></p>
                 <div class="nexus-member-actions">
                     <button id="nexus-member-message" type="button">Message</button>
                     <div id="nexus-member-moderation" class="nexus-member-actions" hidden>
@@ -7644,6 +7712,31 @@
                 </div>
             </section>
         </div>
+        <div id="nexus-profile-settings" class="nexus-profile-settings" role="dialog" aria-modal="true" aria-labelledby="nexus-profile-settings-title" hidden>
+            <form id="nexus-profile-form" class="nexus-profile-settings-content">
+                <button id="nexus-profile-settings-close" class="nexus-member-card-close" type="button" aria-label="Close">×</button>
+                <h3 id="nexus-profile-settings-title">Profile Settings</h3>
+                <label for="nexus-profile-display-name">Display Name</label>
+                <input id="nexus-profile-display-name" maxlength="32" autocomplete="nickname">
+                <label for="nexus-profile-avatar-color">Avatar Color</label>
+                <div class="nexus-color-options">
+                    <button class="nexus-color-swatch" type="button" data-color="#5865f2" aria-label="Blue" style="background:#5865f2"></button>
+                    <button class="nexus-color-swatch" type="button" data-color="#23a55a" aria-label="Green" style="background:#23a55a"></button>
+                    <button class="nexus-color-swatch" type="button" data-color="#f0b232" aria-label="Gold" style="background:#f0b232"></button>
+                    <button class="nexus-color-swatch" type="button" data-color="#ed4245" aria-label="Red" style="background:#ed4245"></button>
+                    <button class="nexus-color-swatch" type="button" data-color="#9b59b6" aria-label="Purple" style="background:#9b59b6"></button>
+                    <input id="nexus-profile-avatar-color" type="color" value="#5865f2" aria-label="Choose avatar color">
+                </div>
+                <label for="nexus-profile-status">Custom Status</label>
+                <input id="nexus-profile-status" maxlength="64">
+                <label for="nexus-profile-bio">Bio</label>
+                <textarea id="nexus-profile-bio" maxlength="160"></textarea>
+                <div class="nexus-profile-settings-actions">
+                    <button id="nexus-profile-settings-cancel" type="button">Cancel</button>
+                    <button type="submit">Save Profile</button>
+                </div>
+            </form>
+        </div>
     </aside>
     <script>
     (() => {
@@ -7654,12 +7747,14 @@
         const RANKS = ["Founder", "Admin", "Moderator", "Member"];
         const RANK_LEVEL = { Member: 0, Moderator: 1, Admin: 2, Founder: 3 };
         const RANK_COLORS = { Founder: "#f0b232", Admin: "#ed4245", Moderator: "#9b59b6", Member: "#99aab5" };
+        const CHAT_LOG_LIMIT = 200;
         const gate = document.getElementById("nexus-auth-gate");
         const usernameInput = document.getElementById("nexus-username");
         const passwordInput = document.getElementById("nexus-password");
         const authSubmit = document.getElementById("nexus-auth-submit");
         const authStatus = document.getElementById("nexus-auth-status");
         const chatPanel = document.getElementById("nexus-chat");
+        const relaySettings = document.getElementById("settingsWispRow");
         const chatStatus = document.getElementById("nexus-chat-status");
         const chatLog = document.getElementById("nexus-chat-log");
         const chatInput = document.getElementById("nexus-chat-input");
@@ -7673,15 +7768,30 @@
         const memberCard = document.getElementById("nexus-member-card");
         const memberCardName = document.getElementById("nexus-member-card-name");
         const memberCardRank = document.getElementById("nexus-member-card-rank");
+        const memberCardAvatar = document.getElementById("nexus-member-card-avatar");
+        const memberCardHandle = document.getElementById("nexus-member-card-handle");
+        const memberCardStatus = document.getElementById("nexus-member-card-status");
+        const memberCardBio = document.getElementById("nexus-member-card-bio");
         const moderationPanel = document.getElementById("nexus-member-moderation");
         const rankSelect = document.getElementById("nexus-member-rank");
+        const profileSettings = document.getElementById("nexus-profile-settings");
+        const profileForm = document.getElementById("nexus-profile-form");
+        const profileDisplayName = document.getElementById("nexus-profile-display-name");
+        const profileAvatarColor = document.getElementById("nexus-profile-avatar-color");
+        const profileStatus = document.getElementById("nexus-profile-status");
+        const profileBio = document.getElementById("nexus-profile-bio");
         let authMode = "login";
         let chatSocket = null;
+        let reconnectTimer = null;
+        let reconnectAttempts = 0;
+        let historyRequestId = 0;
+        let chatLogoutRequested = false;
         let sessionUsername = localStorage.getItem(USERNAME_KEY) || "";
         let sessionRank = "Member";
         let currentView = { type: "channel", channel: "general", username: "" };
         let users = [];
         let unreadDMs = new Set();
+        let renderedMessageIds = new Set();
         let selectedMember = null;
 
         function normalizeChatRelay(value) {
@@ -7710,7 +7820,17 @@
             chatStatus.textContent = text;
         }
 
+        function trimChatLog() {
+            while (chatLog.childElementCount > CHAT_LOG_LIMIT) {
+                const oldest = chatLog.firstElementChild;
+                if (!oldest) return;
+                if (oldest.dataset.messageId) renderedMessageIds.delete(oldest.dataset.messageId);
+                oldest.remove();
+            }
+        }
+
         function returnToLogin(message) {
+            chatLogoutRequested = true;
             localStorage.removeItem(TOKEN_KEY);
             localStorage.removeItem(USERNAME_KEY);
             sessionStorage.setItem(AUTH_NOTICE_KEY, message);
@@ -7721,27 +7841,66 @@
             return RANK_COLORS[rank] || RANK_COLORS.Member;
         }
 
+        function displayName(user) {
+            return user.display_name || user.username;
+        }
+
+        function avatarColor(user) {
+            return /^#[0-9a-f]{6}$/i.test(user.avatar_color || "")
+                ? user.avatar_color
+                : "#5865f2";
+        }
+
         function makeUserButton(user, isDM = false) {
             const button = document.createElement("button");
             button.type = "button";
             button.className = "nexus-user-button";
             button.dataset.username = user.username;
-            button.title = `${user.username} — ${user.rank}${user.banned ? " (banned)" : ""}`;
+            button.title = `${displayName(user)} (@${user.username}) — ${user.rank}${user.banned ? " (banned)" : ""}`;
+            if (!user.online) button.classList.add("offline");
             if (isDM && currentView.type === "dm" &&
                 currentView.username.toLowerCase() === user.username.toLowerCase()) {
                 button.classList.add("active");
             }
-            if (!isDM) {
-                const avatar = document.createElement("span");
-                avatar.className = "nexus-user-avatar";
-                avatar.style.background = rankColor(user.rank);
-                avatar.textContent = user.username.slice(0, 1).toUpperCase();
-                button.appendChild(avatar);
-            }
+            const avatar = document.createElement("span");
+            avatar.className = "nexus-user-avatar";
+            avatar.style.background = avatarColor(user);
+            avatar.textContent = displayName(user).slice(0, 1).toUpperCase();
+            button.appendChild(avatar);
+
+            const details = document.createElement("span");
+            details.className = "nexus-user-details";
             const name = document.createElement("span");
-            name.className = "nexus-user-name";
-            name.textContent = user.username;
-            button.appendChild(name);
+            name.className = "nexus-user-display";
+            name.textContent = displayName(user);
+            const handle = document.createElement("span");
+            handle.className = "nexus-user-handle";
+            handle.textContent = `@${user.username}`;
+            const rank = document.createElement("span");
+            rank.className = "nexus-rank-badge";
+            rank.style.color = rankColor(user.rank);
+            rank.textContent = user.rank;
+            details.append(name, handle, rank);
+            if (user.status_text) {
+                const status = document.createElement("span");
+                status.className = "nexus-profile-extra";
+                status.textContent = user.status_text;
+                details.appendChild(status);
+            }
+            if (user.bio) {
+                const bio = document.createElement("span");
+                bio.className = "nexus-member-bio";
+                bio.textContent = user.bio;
+                details.appendChild(bio);
+            }
+            button.appendChild(details);
+
+            if (!isDM) {
+                const presence = document.createElement("span");
+                presence.className = `nexus-user-presence${user.online ? " online" : ""}`;
+                presence.setAttribute("aria-label", user.online ? "Online" : "Offline");
+                button.appendChild(presence);
+            }
             if (user.banned) {
                 const banned = document.createElement("span");
                 banned.className = "nexus-banned-label";
@@ -7763,15 +7922,31 @@
                 .forEach(user => dmList.appendChild(makeUserButton(user, true)));
 
             membersList.replaceChildren();
-            for (const rank of RANKS) {
-                const group = users.filter(user => user.rank === rank);
-                if (!group.length) continue;
+            for (const [presence, online] of [["Online", true], ["Offline", false]]) {
+                const presenceUsers = users.filter(user => Boolean(user.online) === online);
                 const heading = document.createElement("div");
                 heading.className = "nexus-section-label";
-                heading.textContent = `${rank} — ${group.length}`;
+                heading.textContent = `${presence} — ${presenceUsers.length}`;
                 membersList.appendChild(heading);
-                for (const user of group) membersList.appendChild(makeUserButton(user));
+                for (const rank of RANKS) {
+                    const group = presenceUsers.filter(user => (user.rank || "Member") === rank);
+                    if (!group.length) continue;
+                    const rankHeading = document.createElement("div");
+                    rankHeading.className = "nexus-member-rank";
+                    rankHeading.textContent = `${rank} — ${group.length}`;
+                    membersList.appendChild(rankHeading);
+                    for (const user of group) membersList.appendChild(makeUserButton(user));
+                }
             }
+            const self = users.find(user => user.username.toLowerCase() === sessionUsername.toLowerCase());
+            if (self) {
+                document.getElementById("nexus-userbar-name").textContent = displayName(self);
+                document.getElementById("nexus-userbar-handle").textContent = `@${self.username} · ${self.rank}`;
+                const avatar = document.getElementById("nexus-userbar-avatar");
+                avatar.textContent = displayName(self).slice(0, 1).toUpperCase();
+                avatar.style.background = avatarColor(self);
+            }
+            updateRenderedProfiles();
             if (selectedMember) {
                 const updated = users.find(user => user.username.toLowerCase() === selectedMember.username.toLowerCase());
                 if (updated) {
@@ -7793,6 +7968,9 @@
                     channel === "off-topic" ? "Anything that does not fit elsewhere." :
                         "Important server updates.";
             const isLocked = !isDM && channel === "announcements";
+            const dmTarget = isDM
+                ? users.find(user => user.username.toLowerCase() === currentView.username.toLowerCase())
+                : null;
             announcementNotice.hidden = !isLocked;
             if (isLocked) {
                 announcementNotice.textContent = ["Founder", "Admin"].includes(sessionRank)
@@ -7800,7 +7978,8 @@
                     : "🔒 Read-only channel. Only Founder and Admin can send messages in #announcements.";
             }
             chatInput.placeholder = isDM ? `Message @${currentView.username}` : `Message #${channel}`;
-            const canSend = !isLocked || ["Founder", "Admin"].includes(sessionRank);
+            const canSend = (!isDM || Boolean(dmTarget && !dmTarget.banned)) &&
+                (!isLocked || ["Founder", "Admin"].includes(sessionRank));
             chatInput.disabled = !canSend || !chatSocket || chatSocket.readyState !== WebSocket.OPEN;
             chatForm.querySelector("button[type=submit]").disabled = chatInput.disabled;
             document.querySelectorAll("#nexus-chat [data-channel]").forEach(button => {
@@ -7810,18 +7989,40 @@
         }
 
         function showChatMessage(message) {
+            const messageId = message.id === undefined || message.id === null
+                ? null
+                : String(message.id);
+            if (messageId !== null) {
+                if (renderedMessageIds.has(messageId)) return;
+                renderedMessageIds.add(messageId);
+            }
             const row = document.createElement("article");
             row.className = "nexus-message";
+            if (messageId !== null) row.dataset.messageId = messageId;
+            row.dataset.member = message.sender || "";
+            const sender = users.find(user => user.username.toLowerCase() === (message.sender || "").toLowerCase()) || {};
             const avatar = document.createElement("span");
             avatar.className = "nexus-message-avatar";
-            avatar.style.background = rankColor(message.rank);
-            avatar.textContent = (message.sender || "?").slice(0, 1).toUpperCase();
+            avatar.dataset.member = message.sender || "";
+            avatar.style.background = avatarColor({ avatar_color: message.avatar_color || sender.avatar_color });
+            avatar.textContent = displayName({
+                username: message.sender || "?",
+                display_name: message.display_name || sender.display_name
+            }).slice(0, 1).toUpperCase();
             const body = document.createElement("div");
             body.className = "nexus-message-body";
             const meta = document.createElement("div");
             meta.className = "nexus-message-meta";
-            const who = document.createElement("strong");
-            who.textContent = message.sender || "Unknown";
+            const who = document.createElement("button");
+            who.className = "nexus-message-member";
+            who.dataset.member = message.sender || "";
+            who.textContent = displayName({
+                username: message.sender || "Unknown",
+                display_name: message.display_name || sender.display_name
+            });
+            const handle = document.createElement("span");
+            handle.className = "nexus-user-handle";
+            handle.textContent = `@${message.sender || "Unknown"}`;
             const badge = document.createElement("span");
             badge.className = "nexus-rank-badge";
             badge.style.color = rankColor(message.rank);
@@ -7833,14 +8034,53 @@
             timestamp.textContent = Number.isNaN(date.getTime())
                 ? ""
                 : date.toLocaleString([], { dateStyle: "short", timeStyle: "short" });
-            meta.append(who, badge, timestamp);
+            meta.append(who, handle, badge, timestamp);
+            let profile = null;
+            if (message.status_text || message.bio) {
+                profile = document.createElement("div");
+                profile.className = "nexus-profile-extra";
+                profile.textContent = [message.status_text, message.bio].filter(Boolean).join(" · ");
+            }
             const content = document.createElement("p");
             content.className = "nexus-message-content";
             content.textContent = message.content;
-            body.append(meta, content);
+            body.append(meta);
+            if (profile) body.appendChild(profile);
+            body.appendChild(content);
             row.append(avatar, body);
             chatLog.appendChild(row);
+            trimChatLog();
             chatLog.scrollTop = chatLog.scrollHeight;
+        }
+
+        function updateRenderedProfiles() {
+            for (const row of chatLog.querySelectorAll(".nexus-message[data-member]")) {
+                const user = users.find(item =>
+                    item.username.toLowerCase() === row.dataset.member.toLowerCase());
+                if (!user) continue;
+                const avatar = row.querySelector(".nexus-message-avatar");
+                avatar.style.background = avatarColor(user);
+                avatar.textContent = displayName(user).slice(0, 1).toUpperCase();
+                const name = row.querySelector(".nexus-message-member");
+                name.textContent = displayName(user);
+                const handle = row.querySelector(".nexus-user-handle");
+                handle.textContent = `@${user.username}`;
+                const badge = row.querySelector(".nexus-rank-badge");
+                badge.textContent = `[${user.rank}]`;
+                badge.style.color = rankColor(user.rank);
+                const body = row.querySelector(".nexus-message-body");
+                let profile = body.querySelector(":scope > .nexus-profile-extra");
+                if (user.status_text || user.bio) {
+                    if (!profile) {
+                        profile = document.createElement("div");
+                        profile.className = "nexus-profile-extra";
+                        body.insertBefore(profile, body.querySelector(".nexus-message-content"));
+                    }
+                    profile.textContent = [user.status_text, user.bio].filter(Boolean).join(" · ");
+                } else {
+                    profile?.remove();
+                }
+            }
         }
 
         function showSystemMessage(text, isError = false) {
@@ -7849,6 +8089,7 @@
             row.style.color = isError ? "#ed777a" : "#949ba4";
             row.textContent = text;
             chatLog.appendChild(row);
+            trimChatLog();
             chatLog.scrollTop = chatLog.scrollHeight;
         }
 
@@ -7859,18 +8100,28 @@
 
         function updateMemberCard() {
             if (!selectedMember) return;
-            memberCardName.textContent = selectedMember.username;
+            memberCardName.textContent = displayName(selectedMember);
             memberCardName.style.color = rankColor(selectedMember.rank);
+            memberCardHandle.textContent = `@${selectedMember.username}`;
+            memberCardAvatar.style.background = avatarColor(selectedMember);
+            memberCardAvatar.textContent = displayName(selectedMember).slice(0, 1).toUpperCase();
             memberCardRank.textContent = `${selectedMember.rank}${selectedMember.banned ? " · Banned" : ""}`;
+            memberCardRank.style.color = rankColor(selectedMember.rank);
+            memberCardRank.className = "nexus-rank-badge";
+            memberCardStatus.textContent = `${selectedMember.online ? "Online" : "Offline"}${selectedMember.status_text ? ` · ${selectedMember.status_text}` : ""}`;
+            memberCardBio.textContent = selectedMember.bio || "No bio yet.";
             const isAdmin = ["Founder", "Admin"].includes(sessionRank);
             moderationPanel.hidden = !isAdmin;
             const canManage = isAdmin &&
                 selectedMember.username.toLowerCase() !== "pqih" &&
                 selectedMember.username.toLowerCase() !== sessionUsername.toLowerCase() &&
                 RANK_LEVEL[selectedMember.rank] < RANK_LEVEL[sessionRank];
-            const rankOptions = RANKS.filter(rank => rank !== "Founder" &&
-                (sessionRank === "Founder" || RANK_LEVEL[rank] < RANK_LEVEL.Admin));
-            rankSelect.replaceChildren(...rankOptions.map(rank => new Option(rank, rank)));
+            const rankOptions = RANKS.filter(rank => rank !== "Founder");
+            rankSelect.replaceChildren(...rankOptions.map(rank => {
+                const option = new Option(rank, rank);
+                option.disabled = sessionRank === "Admin" && rank === "Admin";
+                return option;
+            }));
             rankSelect.value = rankOptions.includes(selectedMember.rank) ? selectedMember.rank : rankOptions[0];
             rankSelect.disabled = !canManage;
             document.getElementById("nexus-member-set-rank").disabled = !canManage;
@@ -7890,6 +8141,16 @@
             memberCard.hidden = false;
         }
 
+        function openProfileSettings() {
+            const self = users.find(user => user.username.toLowerCase() === sessionUsername.toLowerCase());
+            if (!self) return;
+            profileDisplayName.value = self.display_name || "";
+            profileAvatarColor.value = avatarColor(self);
+            profileStatus.value = self.status_text || "";
+            profileBio.value = self.bio || "";
+            profileSettings.hidden = false;
+        }
+
         function sendModeration(type, extra = {}) {
             if (!chatSocket || chatSocket.readyState !== WebSocket.OPEN || !selectedMember) return;
             chatSocket.send(JSON.stringify({ type, username: selectedMember.username, ...extra }));
@@ -7907,26 +8168,53 @@
         function requestCurrentHistory() {
             if (!chatSocket || chatSocket.readyState !== WebSocket.OPEN) return;
             chatLog.replaceChildren();
+            renderedMessageIds.clear();
+            const requestId = ++historyRequestId;
             if (currentView.type === "dm") {
-                chatSocket.send(JSON.stringify({ type: "history", recipient: currentView.username }));
+                chatSocket.send(JSON.stringify({
+                    type: "history",
+                    recipient: currentView.username,
+                    request_id: requestId
+                }));
             } else {
                 chatSocket.send(JSON.stringify({
                     type: "history",
                     recipient: null,
-                    channel: currentView.channel
+                    channel: currentView.channel,
+                    request_id: requestId
                 }));
             }
         }
 
+        function scheduleChatReconnect(base, token) {
+            if (!token || chatLogoutRequested || reconnectTimer !== null) return;
+            const delay = Math.min(30000, 1000 * (2 ** Math.min(reconnectAttempts, 5)));
+            reconnectAttempts += 1;
+            setChatStatus(`Disconnected from relay. Reconnecting in ${Math.ceil(delay / 1000)}s…`);
+            reconnectTimer = setTimeout(() => {
+                reconnectTimer = null;
+                connectChat(base, token);
+            }, delay);
+        }
+
         function connectChat(base, token) {
             if (chatSocket) chatSocket.close();
-            const socket = new WebSocket(chatUrl(base, token));
+            let socket;
+            try {
+                socket = new WebSocket(chatUrl(base, token));
+            } catch (error) {
+                setChatStatus(error.message || "Could not connect to the configured relay.");
+                scheduleChatReconnect(base, token);
+                return;
+            }
             chatSocket = socket;
             let authenticated = false;
             socket.addEventListener("open", () => {
+                if (chatSocket !== socket) return;
                 setChatStatus("Connected to relay; verifying account…");
             });
             socket.addEventListener("message", (event) => {
+                if (chatSocket !== socket) return;
                 let packet;
                 try {
                     packet = JSON.parse(event.data);
@@ -7936,10 +8224,16 @@
                 }
                 if (packet.type === "ready") {
                     authenticated = true;
+                    reconnectAttempts = 0;
+                    if (reconnectTimer !== null) {
+                        clearTimeout(reconnectTimer);
+                        reconnectTimer = null;
+                    }
                     sessionUsername = packet.username;
                     sessionRank = packet.rank || "Member";
                     localStorage.setItem(USERNAME_KEY, packet.username);
                     gate.hidden = true;
+                    relaySettings.hidden = false;
                     chatPanel.hidden = false;
                     setChatStatus(`Connected as ${packet.username} · ${sessionRank}`);
                     updateConversationView();
@@ -7949,18 +8243,30 @@
                 }
                 if (packet.type === "users") {
                     users = (packet.users || []).map(user => typeof user === "string"
-                        ? { username: user, rank: "Member", banned: false }
-                        : user);
+                        ? { username: user, rank: "Member", banned: false, online: false }
+                        : {
+                            display_name: "",
+                            bio: "",
+                            avatar_color: "#5865f2",
+                            status_text: "",
+                            online: false,
+                            ...user
+                        });
                     const self = users.find(user => user.username.toLowerCase() === sessionUsername.toLowerCase());
                     if (self && self.rank !== sessionRank) {
                         sessionRank = self.rank;
                         setChatStatus(`Connected as ${sessionUsername} · ${sessionRank}`);
-                        updateConversationView();
                     }
-                    renderUsers();
+                    updateConversationView();
+                    return;
+                }
+                if (packet.type === "profile_updated") {
+                    profileSettings.hidden = true;
+                    setChatStatus("Profile saved.");
                     return;
                 }
                 if (packet.type === "history") {
+                    if (packet.request_id !== historyRequestId) return;
                     for (const message of packet.messages) showChatMessage(message);
                     return;
                 }
@@ -7993,15 +8299,19 @@
             });
             socket.addEventListener("close", (event) => {
                 if (chatSocket !== socket) return;
+                chatSocket = null;
                 setChatStatus("Disconnected from relay.");
                 updateConversationView();
                 if (token && (event.code === 4001 || event.code === 4003)) {
                     returnToLogin(event.code === 4003
                         ? "This account is banned."
                         : "Your session expired. Please sign in again.");
+                    return;
                 }
+                scheduleChatReconnect(base, token);
             });
             socket.addEventListener("error", () => {
+                if (chatSocket !== socket) return;
                 setChatStatus("Could not connect to the configured relay.");
                 setAuthStatus("Could not connect to the configured relay.", true);
             });
@@ -8116,6 +8426,10 @@
             const button = event.target.closest("[data-username]");
             if (button) openMemberCard(button.dataset.username);
         });
+        chatLog.addEventListener("click", event => {
+            const member = event.target.closest("[data-member]");
+            if (member?.dataset.member) openMemberCard(member.dataset.member);
+        });
         document.getElementById("nexus-member-card-close").addEventListener("click", closeMemberCard);
         memberCard.addEventListener("click", event => {
             if (event.target === memberCard) closeMemberCard();
@@ -8134,6 +8448,35 @@
         });
         document.getElementById("nexus-member-ban").addEventListener("click", () => sendModeration("ban_user"));
         document.getElementById("nexus-member-unban").addEventListener("click", () => sendModeration("unban_user"));
+        document.getElementById("nexus-profile-settings-open").addEventListener("click", openProfileSettings);
+        document.getElementById("nexus-profile-settings-close").addEventListener("click", () => {
+            profileSettings.hidden = true;
+        });
+        document.getElementById("nexus-profile-settings-cancel").addEventListener("click", () => {
+            profileSettings.hidden = true;
+        });
+        profileSettings.addEventListener("click", event => {
+            if (event.target === profileSettings) profileSettings.hidden = true;
+        });
+        document.querySelectorAll("#nexus-profile-form [data-color]").forEach(button => {
+            button.addEventListener("click", () => {
+                profileAvatarColor.value = button.dataset.color;
+            });
+        });
+        profileForm.addEventListener("submit", event => {
+            event.preventDefault();
+            if (!chatSocket || chatSocket.readyState !== WebSocket.OPEN) {
+                setChatStatus("Cannot save your profile while disconnected.");
+                return;
+            }
+            chatSocket.send(JSON.stringify({
+                type: "update_profile",
+                display_name: profileDisplayName.value.trim(),
+                avatar_color: profileAvatarColor.value,
+                status_text: profileStatus.value.trim(),
+                bio: profileBio.value.trim()
+            }));
+        });
         chatForm.addEventListener("submit", (event) => {
             event.preventDefault();
             const content = chatInput.value.trim();
@@ -8150,6 +8493,11 @@
             chatInput.value = "";
         });
         document.getElementById("nexus-logout").addEventListener("click", () => {
+            chatLogoutRequested = true;
+            if (reconnectTimer !== null) {
+                clearTimeout(reconnectTimer);
+                reconnectTimer = null;
+            }
             localStorage.removeItem(TOKEN_KEY);
             localStorage.removeItem(USERNAME_KEY);
             if (chatSocket) chatSocket.close();
@@ -9096,7 +9444,7 @@
                                         </span>
                                     </div>
                                     <div class="settings-card-body">
-                                        <div id="settingsWispRow">
+                                        <div id="settingsWispRow" hidden>
                                             <label class="settings-label" style="display:flex; align-items:center; gap:6px;">
                                                 <span>WISP Server URL</span>
                                                 <span style="font-size:10px; font-weight:700; padding:1px 5px; border-radius:3px; color:#38bdf8; background:rgba(56,189,248,0.15); border:1px solid rgba(56,189,248,0.38);">WISP</span>
@@ -33633,14 +33981,12 @@ _VIEWER_DL_JS +
                 if (activeTabId === initiatorTabId && !/^https?:/i.test(url)) {
                     pendingFrameLoads.delete(initiatorTabId);
                 }
-                // Every internal destination is a page switch: stop the current
-                // navigation and frame activity before any internal-route early return.
+                // Every internal destination is a page switch: stop only the
+                // initiating tab's navigation and frame activity.
                 if ((url.startsWith("gust://") || url.startsWith("chrome-extension://") || SKIN_PAGES[url]) && activeTabId === initiatorTabId) {
                     const prevCtrl = tabAbortControllers.get(initiatorTabId);
                     if (prevCtrl) prevCtrl.abort();
                     tabAbortControllers.delete(initiatorTabId);
-                    abortAllRequests();
-                    closeAllSockets();
                     unloadFrameContent();
                     updateStats();
                 }
