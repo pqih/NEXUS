@@ -1,4 +1,5 @@
 const crypto = require("node:crypto");
+const fs = require("node:fs");
 const http = require("node:http");
 const path = require("node:path");
 const express = require("express");
@@ -17,6 +18,9 @@ function createNexusServer({
     dbPath = process.env.DB_PATH || process.env.NEXUS_DB_PATH || "nexus.db",
     heartbeatIntervalMs = HEARTBEAT_INTERVAL_MS
 } = {}) {
+    const nexusHtmlPath = path.join(__dirname, "Nexus.html");
+    const buildHash = crypto.createHash("sha256").update(fs.readFileSync(nexusHtmlPath)).digest("hex");
+    const updatedAt = fs.statSync(nexusHtmlPath).mtime.toISOString();
     const db = new Database(dbPath);
     db.pragma("journal_mode = WAL");
     db.exec(`
@@ -88,7 +92,10 @@ function createNexusServer({
         }
         next();
     });
-    app.get("/", (_req, res) => res.sendFile(path.join(__dirname, "Nexus.html")));
+    const sendNexusHtml = (_req, res) => res.sendFile(nexusHtmlPath);
+    app.get("/", sendNexusHtml);
+    app.get("/Nexus.html", sendNexusHtml);
+    app.get("/version", (_req, res) => res.json({ hash: buildHash, updatedAt }));
     app.get("/health", (_req, res) => res.json({ ok: true }));
 
     const server = http.createServer(app);
