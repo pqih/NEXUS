@@ -26,7 +26,8 @@
 !function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"function"==typeof define&&define.amd?define(["exports"],e):e(((t="undefined"!=typeof globalThis?globalThis:t||self).acorn=t.acorn||{},t.acorn.walk={}))}(this,(function(t){"use strict";function e(t){return"string"==typeof t?function(e){return e===t}:t||function(){return!0}}var n=function(t,e){this.node=t,this.state=e};function r(t,e){var n=Object.create(e||a);for(var r in t)n[r]=t[r];return n}function o(t,e,n){n(t,e)}function i(t,e,n){}function s(t,e,n,r,o){if(null==t[e])throw new Error("No walker function defined for node type "+e);t[e](n,r,o)}var a={};a.Program=a.BlockStatement=a.StaticBlock=function(t,e,n){for(var r=0,o=t.body;r<o.length;r+=1){n(o[r],e,"Statement")}},a.Statement=o,a.EmptyStatement=i,a.ExpressionStatement=a.ParenthesizedExpression=a.ChainExpression=function(t,e,n){return n(t.expression,e,"Expression")},a.IfStatement=function(t,e,n){n(t.test,e,"Expression"),n(t.consequent,e,"Statement"),t.alternate&&n(t.alternate,e,"Statement")},a.LabeledStatement=function(t,e,n){return n(t.body,e,"Statement")},a.BreakStatement=a.ContinueStatement=i,a.WithStatement=function(t,e,n){n(t.object,e,"Expression"),n(t.body,e,"Statement")},a.SwitchStatement=function(t,e,n){n(t.discriminant,e,"Expression");for(var r=0,o=t.cases;r<o.length;r+=1){n(o[r],e)}},a.SwitchCase=function(t,e,n){t.test&&n(t.test,e,"Expression");for(var r=0,o=t.consequent;r<o.length;r+=1){n(o[r],e,"Statement")}},a.ReturnStatement=a.YieldExpression=a.AwaitExpression=function(t,e,n){t.argument&&n(t.argument,e,"Expression")},a.ThrowStatement=a.SpreadElement=function(t,e,n){return n(t.argument,e,"Expression")},a.TryStatement=function(t,e,n){n(t.block,e,"Statement"),t.handler&&n(t.handler,e),t.finalizer&&n(t.finalizer,e,"Statement")},a.CatchClause=function(t,e,n){t.param&&n(t.param,e,"Pattern"),n(t.body,e,"Statement")},a.WhileStatement=a.DoWhileStatement=function(t,e,n){n(t.test,e,"Expression"),n(t.body,e,"Statement")},a.ForStatement=function(t,e,n){t.init&&n(t.init,e,"ForInit"),t.test&&n(t.test,e,"Expression"),t.update&&n(t.update,e,"Expression"),n(t.body,e,"Statement")},a.ForInStatement=a.ForOfStatement=function(t,e,n){n(t.left,e,"ForInit"),n(t.right,e,"Expression"),n(t.body,e,"Statement")},a.ForInit=function(t,e,n){"VariableDeclaration"===t.type?n(t,e):n(t,e,"Expression")},a.DebuggerStatement=i,a.FunctionDeclaration=function(t,e,n){return n(t,e,"Function")},a.VariableDeclaration=function(t,e,n){for(var r=0,o=t.declarations;r<o.length;r+=1){n(o[r],e)}},a.VariableDeclarator=function(t,e,n){n(t.id,e,"Pattern"),t.init&&n(t.init,e,"Expression")},a.Function=function(t,e,n){t.id&&n(t.id,e,"Pattern");for(var r=0,o=t.params;r<o.length;r+=1){n(o[r],e,"Pattern")}n(t.body,e,t.expression?"Expression":"Statement")},a.Pattern=function(t,e,n){"Identifier"===t.type?n(t,e,"VariablePattern"):"MemberExpression"===t.type?n(t,e,"MemberPattern"):n(t,e)},a.VariablePattern=i,a.MemberPattern=o,a.RestElement=function(t,e,n){return n(t.argument,e,"Pattern")},a.ArrayPattern=function(t,e,n){for(var r=0,o=t.elements;r<o.length;r+=1){var i=o[r];i&&n(i,e,"Pattern")}},a.ObjectPattern=function(t,e,n){for(var r=0,o=t.properties;r<o.length;r+=1){var i=o[r];"Property"===i.type?(i.computed&&n(i.key,e,"Expression"),n(i.value,e,"Pattern")):"RestElement"===i.type&&n(i.argument,e,"Pattern")}},a.Expression=o,a.ThisExpression=a.Super=a.MetaProperty=i,a.ArrayExpression=function(t,e,n){for(var r=0,o=t.elements;r<o.length;r+=1){var i=o[r];i&&n(i,e,"Expression")}},a.ObjectExpression=function(t,e,n){for(var r=0,o=t.properties;r<o.length;r+=1){n(o[r],e)}},a.FunctionExpression=a.ArrowFunctionExpression=a.FunctionDeclaration,a.SequenceExpression=function(t,e,n){for(var r=0,o=t.expressions;r<o.length;r+=1){n(o[r],e,"Expression")}},a.TemplateLiteral=function(t,e,n){for(var r=0,o=t.quasis;r<o.length;r+=1){n(o[r],e)}for(var i=0,s=t.expressions;i<s.length;i+=1){n(s[i],e,"Expression")}},a.TemplateElement=i,a.UnaryExpression=a.UpdateExpression=function(t,e,n){n(t.argument,e,"Expression")},a.BinaryExpression=a.LogicalExpression=function(t,e,n){n(t.left,e,"Expression"),n(t.right,e,"Expression")},a.AssignmentExpression=a.AssignmentPattern=function(t,e,n){n(t.left,e,"Pattern"),n(t.right,e,"Expression")},a.ConditionalExpression=function(t,e,n){n(t.test,e,"Expression"),n(t.consequent,e,"Expression"),n(t.alternate,e,"Expression")},a.NewExpression=a.CallExpression=function(t,e,n){if(n(t.callee,e,"Expression"),t.arguments)for(var r=0,o=t.arguments;r<o.length;r+=1){n(o[r],e,"Expression")}},a.MemberExpression=function(t,e,n){n(t.object,e,"Expression"),t.computed&&n(t.property,e,"Expression")},a.ExportNamedDeclaration=a.ExportDefaultDeclaration=function(t,e,n){if(t.declaration&&n(t.declaration,e,"ExportNamedDeclaration"===t.type||t.declaration.id?"Statement":"Expression"),t.source&&n(t.source,e,"Expression"),t.attributes)for(var r=0,o=t.attributes;r<o.length;r+=1){n(o[r],e)}},a.ExportAllDeclaration=function(t,e,n){if(t.exported&&n(t.exported,e),n(t.source,e,"Expression"),t.attributes)for(var r=0,o=t.attributes;r<o.length;r+=1){n(o[r],e)}},a.ImportAttribute=function(t,e,n){n(t.value,e,"Expression")},a.ImportDeclaration=function(t,e,n){for(var r=0,o=t.specifiers;r<o.length;r+=1){n(o[r],e)}if(n(t.source,e,"Expression"),t.attributes)for(var i=0,s=t.attributes;i<s.length;i+=1){n(s[i],e)}},a.ImportExpression=function(t,e,n){n(t.source,e,"Expression"),t.options&&n(t.options,e,"Expression")},a.ImportSpecifier=a.ImportDefaultSpecifier=a.ImportNamespaceSpecifier=a.Identifier=a.PrivateIdentifier=a.Literal=i,a.TaggedTemplateExpression=function(t,e,n){n(t.tag,e,"Expression"),n(t.quasi,e,"Expression")},a.ClassDeclaration=a.ClassExpression=function(t,e,n){return n(t,e,"Class")},a.Class=function(t,e,n){t.id&&n(t.id,e,"Pattern"),t.superClass&&n(t.superClass,e,"Expression"),n(t.body,e)},a.ClassBody=function(t,e,n){for(var r=0,o=t.body;r<o.length;r+=1){n(o[r],e)}},a.MethodDefinition=a.PropertyDefinition=a.Property=function(t,e,n){t.computed&&n(t.key,e,"Expression"),t.value&&n(t.value,e,"Expression")},t.ancestor=function(t,e,n,r,o){var i=[];n||(n=a),function t(r,o,a){var u=a||r.type,f=r!==i[i.length-1];f&&i.push(r),s(n,u,r,o,t),e[u]&&e[u](r,o||i,i),f&&i.pop()}(t,r,o)},t.base=a,t.findNodeAfter=function(t,r,o,i,u){o=e(o),i||(i=a);try{!function t(e,a,u){if(!(e.end<r)){var f=u||e.type;if(e.start>=r&&o(f,e))throw new n(e,a);s(i,f,e,a,t)}}(t,u)}catch(t){if(t instanceof n)return t;throw t}},t.findNodeAround=function(t,r,o,i,u){o=e(o),i||(i=a);try{!function t(e,a,u){var f=u||e.type;if(!(e.start>r||e.end<r)&&(s(i,f,e,a,t),o(f,e)))throw new n(e,a)}(t,u)}catch(t){if(t instanceof n)return t;throw t}},t.findNodeAt=function(t,r,o,i,u,f){u||(u=a),i=e(i);try{!function t(e,a,f){var p=f||e.type;if((null==r||e.start<=r)&&(null==o||e.end>=o)&&s(u,p,e,a,t),(null==r||e.start===r)&&(null==o||e.end===o)&&i(p,e))throw new n(e,a)}(t,f)}catch(t){if(t instanceof n)return t;throw t}},t.findNodeBefore=function(t,r,o,i,u){var f;return o=e(o),i||(i=a),function t(e,a,u){if(!(e.start>r)){var p=u||e.type;e.end<=r&&(!f||f.node.end<e.end)&&o(p,e)&&(f=new n(e,a)),s(i,p,e,a,t)}}(t,u),f},t.full=function(t,e,n,r,o){var i;n||(n=a),function t(r,o,a){var u=a||r.type;s(n,u,r,o,t),i!==r&&(e(r,o,u),i=r)}(t,r,o)},t.fullAncestor=function(t,e,n,r){n||(n=a);var o,i=[];!function t(r,a,u){var f=u||r.type,p=r!==i[i.length-1];p&&i.push(r),s(n,f,r,a,t),o!==r&&(e(r,a||i,i,f),o=r),p&&i.pop()}(t,r)},t.make=r,t.recursive=function(t,e,n,o,i){var s=n?r(n,o||void 0):o;!function t(e,n,r){s[r||e.type](e,n,t)}(t,e,i)},t.simple=function(t,e,n,r,o){n||(n=a),function t(r,o,i){var a=i||r.type;s(n,a,r,o,t),e[a]&&e[a](r,o)}(t,r,o)}}));
     </script>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="description" content="NEXUS: A service worker -less web proxy" />
     <title>NEXUS Browser</title>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23e7f2f6'/%3E%3Cpath fill='%23087d9a' d='M128 384V128h64l128 160V128h64v256h-64L192 224v160z'/%3E%3C/svg%3E" />
@@ -7419,6 +7420,7 @@
         #nexus-auth-gate {
             position: fixed; inset: 0; z-index: 2147483600; display: flex;
             align-items: center; justify-content: center; padding: 20px;
+            overflow-y: auto; -webkit-overflow-scrolling: touch;
             background: radial-gradient(ellipse at 50% 30%, #172334 0, #090c12 65%);
             color: #edf2f7; font: 15px/1.5 system-ui, sans-serif;
         }
@@ -7455,12 +7457,13 @@
         #nexus-chat {
             position: fixed; z-index: 2147483000; inset: 0; display: grid;
             grid-template-columns: minmax(190px, 235px) minmax(0, 1fr) minmax(180px, 225px);
-            overflow: hidden; background: #313338; color: #dbdee1;
+            height: 100vh; height: 100dvh; overflow: hidden; background: #313338; color: #dbdee1;
             font: 14px/1.45 system-ui, sans-serif;
         }
         #nexus-chat button { color: inherit; }
         #nexus-chat .nexus-sidebar {
             display: flex; min-width: 0; flex-direction: column; overflow-y: auto;
+            -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain;
             background: #2b2d31; padding: 14px 10px;
         }
         #nexus-chat .nexus-brand {
@@ -7505,7 +7508,10 @@
             margin: 10px 18px 0; padding: 9px 12px; border: 1px solid #765e2b;
             border-radius: 7px; background: #3b3324; color: #f0c674; font-size: 12px;
         }
-        #nexus-chat .nexus-chat-log { min-height: 0; flex: 1; overflow: auto; padding: 18px 22px 10px; }
+        #nexus-chat .nexus-chat-log {
+            min-height: 0; flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
+            overscroll-behavior-y: contain; padding: 18px 22px 10px;
+        }
         #nexus-chat .nexus-message { display: flex; gap: 12px; margin: 0 0 16px; overflow-wrap: anywhere; }
         #nexus-chat .nexus-message-avatar {
             display: grid; width: 38px; height: 38px; flex: 0 0 38px; place-items: center;
@@ -7530,7 +7536,13 @@
         #nexus-chat .nexus-chat-form button:disabled, #nexus-chat .nexus-chat-form input:disabled { opacity: .5; cursor: not-allowed; }
         #nexus-chat .nexus-member-pane { border-left: 1px solid #25262a; padding: 13px 9px; }
         #nexus-chat .nexus-member-pane .nexus-section-label { padding-top: 3px; }
-        #nexus-chat #nexus-members-toggle { display: none; padding: 6px 9px; }
+        #nexus-chat #nexus-channels-toggle, #nexus-chat #nexus-members-toggle {
+            display: none; padding: 6px 9px;
+        }
+        #nexus-chat #nexus-chat-drawer-backdrop { display: none; }
+        #nexus-chat #nexus-members {
+            min-height: 0; flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
+        }
         #nexus-chat .nexus-member-pane .nexus-user-button { padding: 6px; font-size: 12px; }
         #nexus-chat .nexus-user-avatar {
             display: grid; width: 27px; height: 27px; flex: 0 0 27px; place-items: center;
@@ -7561,7 +7573,8 @@
         }
         #nexus-chat .nexus-profile-settings[hidden] { display: none; }
         #nexus-chat .nexus-profile-settings-content {
-            width: min(440px, 100%); max-height: 90%; overflow: auto; padding: 20px;
+            width: min(440px, 100%); max-height: 90%; overflow-y: auto;
+            -webkit-overflow-scrolling: touch; padding: 20px;
             border: 1px solid #444750; border-radius: 10px; background: #232428;
         }
         #nexus-chat .nexus-profile-settings-content h3 { margin: 0 0 12px; color: #f2f3f5; }
@@ -7609,21 +7622,12 @@
         #nexus-chat .nexus-member-actions .nexus-danger { border-color: #ed4245; background: #762f33; }
         #nexus-chat .nexus-member-card-close { float: right; padding: 4px 8px; }
         #nexus-chat.nexus-chat-page {
-            position: absolute; inset: 0; z-index: 20; border-radius: 0;
+            position: absolute; inset: 0; z-index: 20; height: 100%; border-radius: 0;
         }
         .nexus-chat-host { position: relative; flex: 1; min-height: 0; overflow: hidden; }
         #ntFavorites .nt-fav-box > i { font-size: 32px; }
-        @media (max-width: 760px) {
-            #nexus-chat { grid-template-columns: 175px minmax(0, 1fr); }
-            #nexus-chat #nexus-members-toggle { display: block; }
-            #nexus-chat .nexus-member-pane {
-                position: absolute; top: 58px; right: 0; bottom: 0; z-index: 4;
-                display: none; width: 190px; box-shadow: -10px 0 25px #0005;
-            }
-            #nexus-chat.nexus-show-members .nexus-member-pane { display: block; }
-        }
         @media (max-width: 520px) {
-            #nexus-chat { grid-template-columns: 125px minmax(0, 1fr); font-size: 12px; }
+            #nexus-chat { font-size: 12px; }
             #nexus-chat .nexus-sidebar { padding: 10px 5px; }
             #nexus-chat .nexus-brand { gap: 5px; padding: 5px 3px 12px; font-size: 11px; }
             #nexus-chat .nexus-nav-button, #nexus-chat .nexus-user-button { gap: 5px; padding: 7px 5px; }
@@ -7631,6 +7635,108 @@
             #nexus-chat .nexus-chat-log { padding: 14px 10px 8px; }
             #nexus-chat .nexus-chat-form { margin: 0 8px 10px; }
             #nexus-auth-gate .nexus-auth-card { padding: 22px; }
+        }
+
+        .app {
+            height: 100vh;
+            height: 100dvh;
+        }
+
+        @media (max-width: 767px) {
+            .app {
+                padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+                    env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+            }
+        }
+
+        @media (max-width: 767px) {
+            html, body {
+                min-height: 100%;
+                overflow-x: hidden;
+                overflow-y: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            #nexus-auth-gate {
+                align-items: flex-start;
+                padding: max(16px, env(safe-area-inset-top, 0px))
+                    max(16px, env(safe-area-inset-right, 0px))
+                    max(16px, env(safe-area-inset-bottom, 0px))
+                    max(16px, env(safe-area-inset-left, 0px));
+            }
+
+            #nexus-auth-gate .nexus-auth-card { margin: auto 0; }
+
+            #nexus-chat { grid-template-columns: minmax(0, 1fr); }
+            #nexus-chat .nexus-chat-main {
+                width: 100%; height: 100%; min-height: 0;
+                padding-top: env(safe-area-inset-top, 0px);
+            }
+            #nexus-chat #nexus-channels-toggle, #nexus-chat #nexus-members-toggle {
+                display: block; flex: 0 0 auto; padding: 6px 7px; font-size: 11px;
+            }
+            #nexus-chat .nexus-chat-head { gap: 6px; padding: 0 8px; }
+            #nexus-chat .nexus-chat-head p { display: none; }
+            #nexus-chat #nexus-logout { flex: 0 0 auto; padding: 6px 7px; font-size: 11px; }
+            #nexus-chat .nexus-chat-status { padding-right: 10px; padding-left: 10px; }
+            #nexus-chat .nexus-chat-notice { margin-right: 10px; margin-left: 10px; }
+            #nexus-chat .nexus-chat-log { padding: 14px 10px 8px; }
+            #nexus-chat .nexus-chat-form {
+                margin: 0 8px max(8px, env(safe-area-inset-bottom, 0px));
+                padding: 8px;
+            }
+
+            #nexus-chat .nexus-sidebar {
+                position: absolute; top: calc(58px + env(safe-area-inset-top, 0px));
+                bottom: env(safe-area-inset-bottom, 0px); z-index: 4;
+                width: min(82vw, 280px); overflow-y: auto;
+                -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain;
+                transition: transform .24s ease, visibility 0s linear .24s;
+                visibility: hidden; pointer-events: none;
+            }
+            #nexus-chat .nexus-sidebar:not(.nexus-member-pane) {
+                left: 0; border-right: 1px solid #25262a;
+                transform: translateX(-105%); box-shadow: 10px 0 25px #0005;
+            }
+            #nexus-chat .nexus-member-pane {
+                right: 0; left: auto; display: flex; border-left: 1px solid #25262a;
+                transform: translateX(105%); box-shadow: -10px 0 25px #0005;
+            }
+            #nexus-chat.nexus-show-channels .nexus-sidebar:not(.nexus-member-pane),
+            #nexus-chat.nexus-show-members .nexus-member-pane {
+                transform: translateX(0); visibility: visible; pointer-events: auto;
+                transition: transform .24s ease, visibility 0s;
+            }
+            #nexus-chat #nexus-chat-drawer-backdrop {
+                position: absolute; inset: calc(58px + env(safe-area-inset-top, 0px)) 0
+                    env(safe-area-inset-bottom, 0px);
+                z-index: 3; display: none; border: 0; border-radius: 0;
+                background: #0008;
+            }
+            #nexus-chat.nexus-show-channels #nexus-chat-drawer-backdrop,
+            #nexus-chat.nexus-show-members #nexus-chat-drawer-backdrop { display: block; }
+
+            #nexus-chat .nexus-profile-settings {
+                place-items: start center; overflow-y: auto; -webkit-overflow-scrolling: touch;
+                padding: max(18px, env(safe-area-inset-top, 0px))
+                    max(18px, env(safe-area-inset-right, 0px))
+                    max(18px, env(safe-area-inset-bottom, 0px))
+                    max(18px, env(safe-area-inset-left, 0px));
+            }
+            #nexus-chat .nexus-profile-settings-content {
+                max-height: calc(100dvh - env(safe-area-inset-top, 0px)
+                    - env(safe-area-inset-bottom, 0px) - 36px);
+            }
+
+            #nexus-chat.nexus-chat-page .nexus-chat-main { padding-top: 0; }
+            #nexus-chat.nexus-chat-page .nexus-sidebar {
+                top: 58px; bottom: 0;
+            }
+            #nexus-chat.nexus-chat-page #nexus-chat-drawer-backdrop { inset: 58px 0 0; }
+            #nexus-chat.nexus-chat-page .nexus-chat-form { margin-bottom: 8px; }
+            #nexus-chat.nexus-chat-page .nexus-profile-settings-content {
+                max-height: calc(100% - 36px);
+            }
         }
     </style>
 </head>
@@ -7654,7 +7760,7 @@
         </div>
     </div>
     <aside id="nexus-chat" hidden aria-label="Nexus Chat">
-        <nav class="nexus-sidebar" aria-label="Server channels and direct messages">
+        <nav id="nexus-chat-channels" class="nexus-sidebar" aria-label="Server channels and direct messages">
             <div class="nexus-brand"><span class="nexus-brand-mark"><i class="fas fa-comments"></i></span>NEXUS SERVER</div>
             <div class="nexus-section-label">Text channels</div>
             <button class="nexus-nav-button active" type="button" data-channel="general"><span class="nexus-channel-symbol">#</span>general</button>
@@ -7673,11 +7779,12 @@
         </nav>
         <main class="nexus-chat-main">
             <header class="nexus-chat-head">
+                <button id="nexus-channels-toggle" type="button" aria-expanded="false" aria-controls="nexus-chat-channels">Channels</button>
                 <div class="nexus-chat-title">
                     <h2 id="nexus-chat-title"># general</h2>
                     <p id="nexus-chat-subtitle">Welcome to the NEXUS server.</p>
                 </div>
-                <button id="nexus-members-toggle" type="button" aria-expanded="false">Members</button>
+                <button id="nexus-members-toggle" type="button" aria-expanded="false" aria-controls="nexus-chat-members">Members</button>
                 <button id="nexus-logout" type="button" title="Sign out">Sign out</button>
             </header>
             <div id="nexus-chat-status" class="nexus-chat-status" role="status" aria-live="polite">Connecting…</div>
@@ -7688,7 +7795,8 @@
                 <button type="submit">Send</button>
             </form>
         </main>
-        <aside class="nexus-sidebar nexus-member-pane" aria-label="Server members">
+        <button id="nexus-chat-drawer-backdrop" type="button" aria-label="Close navigation drawer" hidden></button>
+        <aside id="nexus-chat-members" class="nexus-sidebar nexus-member-pane" aria-label="Server members">
             <div class="nexus-section-label">Members</div>
             <div id="nexus-members"></div>
         </aside>
@@ -7764,7 +7872,9 @@
         const announcementNotice = document.getElementById("nexus-announcement-notice");
         const dmList = document.getElementById("nexus-dm-list");
         const membersList = document.getElementById("nexus-members");
+        const channelsToggle = document.getElementById("nexus-channels-toggle");
         const membersToggle = document.getElementById("nexus-members-toggle");
+        const drawerBackdrop = document.getElementById("nexus-chat-drawer-backdrop");
         const memberCard = document.getElementById("nexus-member-card");
         const memberCardName = document.getElementById("nexus-member-card-name");
         const memberCardRank = document.getElementById("nexus-member-card-rank");
@@ -7793,6 +7903,24 @@
         let unreadDMs = new Set();
         let renderedMessageIds = new Set();
         let selectedMember = null;
+
+        function closeMobileDrawers() {
+            chatPanel.classList.remove("nexus-show-channels", "nexus-show-members");
+            channelsToggle.setAttribute("aria-expanded", "false");
+            membersToggle.setAttribute("aria-expanded", "false");
+            drawerBackdrop.hidden = true;
+        }
+
+        function toggleMobileDrawer(drawer) {
+            const className = drawer === "channels" ? "nexus-show-channels" : "nexus-show-members";
+            const toggle = drawer === "channels" ? channelsToggle : membersToggle;
+            const wasOpen = chatPanel.classList.contains(className);
+            closeMobileDrawers();
+            if (wasOpen) return;
+            chatPanel.classList.add(className);
+            toggle.setAttribute("aria-expanded", "true");
+            drawerBackdrop.hidden = false;
+        }
 
         function normalizeChatRelay(value) {
             const url = new URL(value.trim());
@@ -8403,20 +8531,21 @@
             button.addEventListener("click", () => {
                 const channel = button.dataset.channel;
                 if (!CHANNELS.includes(channel)) return;
+                closeMobileDrawers();
                 currentView = { type: "channel", channel, username: "" };
                 updateConversationView();
                 requestCurrentHistory();
             });
         });
-        membersToggle.addEventListener("click", () => {
-            const expanded = chatPanel.classList.toggle("nexus-show-members");
-            membersToggle.setAttribute("aria-expanded", String(expanded));
-        });
+        channelsToggle.addEventListener("click", () => toggleMobileDrawer("channels"));
+        membersToggle.addEventListener("click", () => toggleMobileDrawer("members"));
+        drawerBackdrop.addEventListener("click", closeMobileDrawers);
         dmList.addEventListener("click", event => {
             const button = event.target.closest("[data-username]");
             if (!button) return;
             const user = users.find(item => item.username.toLowerCase() === button.dataset.username.toLowerCase());
             if (!user || user.banned) return;
+            closeMobileDrawers();
             unreadDMs.delete(user.username.toLowerCase());
             currentView = { type: "dm", channel: "", username: user.username };
             updateConversationView();
@@ -8424,7 +8553,10 @@
         });
         membersList.addEventListener("click", event => {
             const button = event.target.closest("[data-username]");
-            if (button) openMemberCard(button.dataset.username);
+            if (button) {
+                closeMobileDrawers();
+                openMemberCard(button.dataset.username);
+            }
         });
         chatLog.addEventListener("click", event => {
             const member = event.target.closest("[data-member]");
@@ -16271,7 +16403,11 @@ window._libcurlReady = true;
                 const chat = document.getElementById('nexus-chat');
                 if (!chat) return;
                 chat.hidden = true;
-                chat.classList.remove('nexus-chat-page', 'collapsed', 'nexus-show-members');
+                chat.classList.remove('nexus-chat-page', 'collapsed', 'nexus-show-channels', 'nexus-show-members');
+                document.getElementById('nexus-channels-toggle')?.setAttribute('aria-expanded', 'false');
+                document.getElementById('nexus-members-toggle')?.setAttribute('aria-expanded', 'false');
+                const drawerBackdrop = document.getElementById('nexus-chat-drawer-backdrop');
+                if (drawerBackdrop) drawerBackdrop.hidden = true;
                 const host = chat.parentElement;
                 if (host && host !== document.body) host.classList.remove('nexus-chat-host');
                 document.body.appendChild(chat);
