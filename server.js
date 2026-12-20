@@ -1,5 +1,6 @@
 const crypto = require("node:crypto");
 const http = require("node:http");
+const path = require("node:path");
 const express = require("express");
 const bcrypt = require("bcryptjs");
 const Database = require("better-sqlite3");
@@ -87,6 +88,7 @@ function createNexusServer({
         }
         next();
     });
+    app.get("/", (_req, res) => res.sendFile(path.join(__dirname, "Nexus.html")));
     app.get("/health", (_req, res) => res.json({ ok: true }));
 
     const server = http.createServer(app);
