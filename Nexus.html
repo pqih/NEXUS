@@ -623,6 +623,7 @@
             padding: 0 8px 0 12px;
             min-width: 0;
             border: 1px solid transparent;
+            margin: 0;
             transition: border-color .15s, box-shadow .2s, background .15s;
         }
 
@@ -2546,6 +2547,14 @@
             position: relative;
             width: min(700px, 100%);
             margin-top: 40px;
+        }
+        .nt-search-form {
+            display: flex;
+            flex: 1;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+            margin: 0;
         }
 
         .nt-search-engine {
@@ -4876,7 +4885,7 @@
         .fntp-gear { position: absolute; top: 14px; right: 16px; width: 34px; height: 34px; border: none; border-radius: 6px; background: transparent; color: #8f8f9d; cursor: pointer; display: grid; place-items: center; }
         .fntp-gear:hover { background: rgba(255, 255, 255, .11); color: #fbfbfe; }
         .fntp-search { margin-top: 130px; width: 720px; max-width: calc(100vw - 80px); display: flex; align-items: center; gap: 12px;
-            background: #42414d; border-radius: 8px; height: 46px; padding: 0 16px; box-shadow: 0 2px 6px rgba(0,0,0,.3);
+            margin-bottom: 0; background: #42414d; border-radius: 8px; height: 46px; padding: 0 16px; box-shadow: 0 2px 6px rgba(0,0,0,.3);
             border: 1px solid transparent; cursor: text; }
         .fntp-search:focus-within { outline: 2px solid rgba(0, 221, 255, .55); outline-offset: -1px; background: #1c1b22; }
         .fntp-search .fs-mag { width: 16px; height: 16px; background: #8f8f9d; -webkit-mask: var(--mi-search) center/contain no-repeat; mask: var(--mi-search) center/contain no-repeat; flex-shrink: 0; }
@@ -5349,6 +5358,7 @@
         .cntp-searchwrap { position: relative; margin-top: 38px; width: 748px; max-width: calc(100vw - 60px); }
         .cntp-search {
             display: flex; align-items: center; gap: 12px; height: 46px; width: 100%;
+            margin: 0;
             background: #fff; border-radius: 24px; padding: 0 8px 0 16px;
             box-shadow: 0 1px 6px rgba(32, 33, 36, .28); cursor: text;
         }
@@ -5426,7 +5436,7 @@
         .gxntp-logo span { font-size: 38px; font-weight: 700; letter-spacing: .16em; color: #f2f1f7; font-family: var(--mono); }
         .gxntp-logo b { color: var(--ac); }
         .gxntp-search { margin-top: 34px; width: 640px; max-width: calc(100vw - 140px); display: flex; align-items: center; gap: 12px;
-            height: 48px; background: rgba(22, 19, 30, .92); border: 1px solid #2c2837; border-radius: 10px; padding: 0 6px 0 16px;
+            margin-bottom: 0; height: 48px; background: rgba(22, 19, 30, .92); border: 1px solid #2c2837; border-radius: 10px; padding: 0 6px 0 16px;
             transition: border-color .15s, box-shadow .15s; }
         .gxntp-search:focus-within { border-color: var(--ac); box-shadow: 0 0 0 3px rgba(250, 30, 78, .14), 0 0 22px rgba(250, 30, 78, .28); }
         .gxntp-search i { color: #6d6879; font-size: 14px; }
@@ -5624,7 +5634,7 @@
         .bntp-top .x { position: absolute; top: 0; right: 4px; width: 20px; height: 20px; border: none; border-radius: 50%; background: rgba(0,0,0,.6); color: #fff; cursor: pointer; display: none; place-items: center; font-size: 9px; z-index: 2; }
         .bntp-top:hover .x { display: grid; }
         .bntp-search { display: flex; align-items: center; gap: 10px; width: 430px; max-width: calc(100vw - 160px); margin-top: 26px;
-            background: rgba(24, 24, 30, .88); border: 1px solid rgba(255,255,255,.08); border-radius: 12px; height: 46px; padding: 0 16px;
+            margin-bottom: 0; background: rgba(24, 24, 30, .88); border: 1px solid rgba(255,255,255,.08); border-radius: 12px; height: 46px; padding: 0 16px;
             /* removed heavy card blur for iGPU */ box-shadow: 0 4px 18px rgba(0,0,0,.35); }
         .bntp-search:focus-within { border-color: rgba(251, 84, 43, .7); }
         .bntp-search i.fa-brands { color: #fb542b; font-size: 17px; }
@@ -7424,7 +7434,10 @@
             background: radial-gradient(ellipse at 50% 30%, #172334 0, #090c12 65%);
             color: #edf2f7; font: 15px/1.5 system-ui, sans-serif;
         }
-        #nexus-auth-gate[hidden], #nexus-chat[hidden], #nexus-chat [hidden] { display: none !important; }
+        #nexus-auth-gate[hidden], #nexus-chat[hidden], #nexus-chat [hidden] {
+            display: none !important;
+            pointer-events: none !important;
+        }
         #settingsWispRow[hidden] { display: none !important; }
         #nexus-auth-gate .nexus-auth-card {
             width: min(440px, 100%); padding: 30px; border: 1px solid #293547;
@@ -7539,7 +7552,7 @@
         #nexus-chat #nexus-channels-toggle, #nexus-chat #nexus-members-toggle {
             display: none; padding: 6px 9px;
         }
-        #nexus-chat #nexus-chat-drawer-backdrop { display: none; }
+        #nexus-chat #nexus-chat-drawer-backdrop { display: none; pointer-events: none; }
         #nexus-chat #nexus-members {
             min-height: 0; flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
         }
@@ -7647,6 +7660,11 @@
                 padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
                     env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
             }
+
+            .titlebar, .navbar {
+                position: relative;
+                z-index: 30;
+            }
         }
 
         @media (max-width: 767px) {
@@ -7711,10 +7729,12 @@
                 position: absolute; inset: calc(58px + env(safe-area-inset-top, 0px)) 0
                     env(safe-area-inset-bottom, 0px);
                 z-index: 3; display: none; border: 0; border-radius: 0;
-                background: #0008;
+                background: #0008; pointer-events: none;
             }
             #nexus-chat.nexus-show-channels #nexus-chat-drawer-backdrop,
-            #nexus-chat.nexus-show-members #nexus-chat-drawer-backdrop { display: block; }
+            #nexus-chat.nexus-show-members #nexus-chat-drawer-backdrop {
+                display: block; pointer-events: auto;
+            }
 
             #nexus-chat .nexus-profile-settings {
                 place-items: start center; overflow-y: auto; -webkit-overflow-scrolling: touch;
@@ -8362,7 +8382,6 @@
                     localStorage.setItem(USERNAME_KEY, packet.username);
                     gate.hidden = true;
                     relaySettings.hidden = false;
-                    chatPanel.hidden = false;
                     setChatStatus(`Connected as ${packet.username} · ${sessionRank}`);
                     updateConversationView();
                     socket.send(JSON.stringify({ type: "users" }));
@@ -8886,29 +8905,30 @@
                 </button>
             </div>
 
-            <div class="omnibox" title="Search or enter address" style="position:relative;">
+            <form class="omnibox" id="urlForm" action="javascript:void(0)"
+                title="Search or enter address" style="position:relative;">
                 <div class="security-chip neutral" id="securityChip">
                     <i class="fas fa-lock" id="securityIcon"></i>
                     <span id="securityText"></span>
                 </div>
                 <input type="text" class="url-input" id="url" value="gust://newtab" spellcheck="false"
-                    autocomplete="off" placeholder="Search or enter address">
+                    autocomplete="off" placeholder="Search or enter address" enterkeyhint="go">
                 <div id="omniSuggest" style="display:none;position:absolute;top:calc(100% + 6px);left:0;right:0;background:var(--bg2);border:1px solid var(--bd);border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,0.45);z-index:9999;max-height:320px;overflow-y:auto;padding:4px;"></div>
                 <span class="omni-drop-hint" id="omniDropHint">
                     <i class="fas fa-arrow-right-to-bracket"></i>drop to navigate
                 </span>
                 <div class="omnibox-actions">
-                    <button class="omni-btn" id="findOmniBtn" title="Find in page (Alt+F)">
+                    <button type="button" class="omni-btn" id="findOmniBtn" title="Find in page (Alt+F)">
                         <i class="fa-solid fa-magnifying-glass-arrow-right"></i>
                     </button>
-                    <button class="omni-btn" id="bookmarkBtn" title="Bookmark (Ctrl+D)">
+                    <button type="button" class="omni-btn" id="bookmarkBtn" title="Bookmark (Ctrl+D)">
                         <i class="far fa-bookmark"></i>
                     </button>
-                    <button class="omni-btn go" id="go" title="Go">
+                    <button type="submit" class="omni-btn go" id="go" title="Go">
                         <i class="fas fa-arrow-right"></i>
                     </button>
                 </div>
-            </div>
+            </form>
 
             <button class="tool-btn" id="showBookmarksBtn" style="display: none;" title="Show bookmarks bar">
                 <i class="fas fa-chevron-down"></i>
@@ -9161,15 +9181,17 @@
                                 <span id="ntEngineLabel">Brave</span>
                                 <i class="fas fa-chevron-down"></i>
                                 <div class="nt-engine-dropdown" id="ntEngineDropdown">
-                                    <button data-engine="brave">Brave</button>
-                                    <button data-engine="ddg">DuckDuckGo</button>
-                                    <button data-engine="ddgHtml">DDG HTML</button>
-                                    <button data-engine="bing">Bing</button>
-                                    <button data-engine="custom">Custom</button>
+                                    <button type="button" data-engine="brave">Brave</button>
+                                    <button type="button" data-engine="ddg">DuckDuckGo</button>
+                                    <button type="button" data-engine="ddgHtml">DDG HTML</button>
+                                    <button type="button" data-engine="bing">Bing</button>
+                                    <button type="button" data-engine="custom">Custom</button>
                                 </div>
                             </div>
-                            <input id="ntSearch" placeholder="Search or enter address" autocomplete="off">
-                            <button id="ntSearchBtn"><i class="fas fa-arrow-right"></i></button>
+                            <form id="ntSearchForm" class="nt-search-form" action="javascript:void(0)">
+                                <input id="ntSearch" placeholder="Search or enter address" autocomplete="off" enterkeyhint="search">
+                                <button type="submit" id="ntSearchBtn"><i class="fas fa-arrow-right"></i></button>
+                            </form>
                         </div>
                         <div class="nt-favorites" id="ntFavorites"></div>
                     </div>
@@ -16581,6 +16603,41 @@ window._libcurlReady = true;
             }
             // ─────────────────────────────────────────────────────────────
 
+            function wireSearchSubmission(input, onSubmit) {
+                const form = input.form;
+                if (!form) return;
+                let lastQuery = null;
+                let lastSubmitAt = 0;
+                const submit = () => {
+                    const query = input.value.trim();
+                    if (!query) return;
+                    const now = Date.now();
+                    if (query === lastQuery && now - lastSubmitAt < 350) return;
+                    lastQuery = query;
+                    lastSubmitAt = now;
+                    onSubmit(query);
+                };
+                form.onsubmit = event => {
+                    event.preventDefault();
+                    submit();
+                };
+                const requestSubmit = () => {
+                    if (typeof form.requestSubmit === "function") {
+                        form.requestSubmit();
+                    } else {
+                        form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+                    }
+                };
+                input.addEventListener("keydown", event => {
+                    if (event.isComposing) return;
+                    if (event.key === "Enter" || event.keyCode === 13) {
+                        event.preventDefault();
+                        requestSubmit();
+                    }
+                });
+                input.addEventListener("search", requestSubmit);
+            }
+
             const urlInput = $("url");
             const overlay = $("overlay");
             const overlayText = $("overlayText");
@@ -16634,7 +16691,6 @@ window._libcurlReady = true;
             const ntTime = $("ntTime");
             const ntDate = $("ntDate");
             const ntSearch = $("ntSearch");
-            const ntSearchBtn = $("ntSearchBtn");
             const ntEngine = $("ntEngine");
             const ntEngineLabel = $("ntEngineLabel");
             const ntEngineDropdown = $("ntEngineDropdown");
@@ -36111,8 +36167,6 @@ _VIEWER_DL_JS +
                 }
             }
 
-            $("go").addEventListener("mousedown", e => { e.preventDefault(); e.stopPropagation(); });
-            $("go").onclick = () => { hideOmniSuggest(); go(urlInput.value); };
             const omniSuggest = $("omniSuggest");
             let _omniItems = [];
             let _omniActiveIdx = -1;
@@ -36170,6 +36224,13 @@ _VIEWER_DL_JS +
                     el.style.background = i === _omniActiveIdx ? 'var(--bg3)' : 'transparent';
                 });
             }
+            wireSearchSubmission(urlInput, () => {
+                const target = (_omniActiveIdx >= 0 && _omniItems[_omniActiveIdx])
+                    ? _omniItems[_omniActiveIdx].url
+                    : urlInput.value;
+                hideOmniSuggest();
+                go(target);
+            });
             urlInput.addEventListener('input', () => renderOmniSuggest(urlInput.value));
             urlInput.addEventListener('blur', () => setTimeout(hideOmniSuggest, 120));
             urlInput.onkeydown = e => {
@@ -36186,11 +36247,6 @@ _VIEWER_DL_JS +
                     return;
                 }
                 if (e.key === 'Escape') { hideOmniSuggest(); return; }
-                if (e.key === "Enter") {
-                    const target = (_omniActiveIdx >= 0 && _omniItems[_omniActiveIdx]) ? _omniItems[_omniActiveIdx].url : urlInput.value;
-                    hideOmniSuggest();
-                    go(target);
-                }
             };
 
             if (findBtn) findBtn.onclick = () => toggleFindBar();
@@ -37169,12 +37225,7 @@ _VIEWER_DL_JS +
                 });
             }
 
-            ntSearchBtn.onclick = () => {
-                if (ntSearch.value.trim()) go(ntSearch.value.trim());
-            };
-            ntSearch.onkeydown = (e) => {
-                if (e.key === "Enter") ntSearchBtn.click();
-            };
+            wireSearchSubmission(ntSearch, query => go(query));
             const ntGithubBtn = $("ntGithubBtn");
             if (ntGithubBtn) ntGithubBtn.onclick = () => window.open("https://github.com/nautilus-os/GUST", "_blank", "noopener,noreferrer");
             const ntDiscordBtn = $("ntDiscordBtn");
@@ -42889,12 +42940,12 @@ _VIEWER_DL_JS +
                         '</div>' +
                         '<div class="cntp-logo"></div>' +
                         '<div class="cntp-searchwrap">' +
-                        '<div class="cntp-search" id="cntpSearch">' +
+                        '<form class="cntp-search" id="cntpSearch" action="javascript:void(0)">' +
                         '<span class="cs-mag"></span>' +
-                        '<input id="cntpInput" placeholder="Search Google or type a URL" autocomplete="off" spellcheck="false">' +
-                        '<button class="cntp-icbtn" id="cntpMic" title="Search by voice">' + MIC_SVG + '</button>' +
-                        '<button class="cntp-icbtn" id="cntpLens" title="Search by image">' + LENS_SVG + '</button>' +
-                        '</div>' +
+                        '<input id="cntpInput" placeholder="Search Google or type a URL" autocomplete="off" spellcheck="false" enterkeyhint="search">' +
+                        '<button type="button" class="cntp-icbtn" id="cntpMic" title="Search by voice">' + MIC_SVG + '</button>' +
+                        '<button type="button" class="cntp-icbtn" id="cntpLens" title="Search by image">' + LENS_SVG + '</button>' +
+                        '</form>' +
                         '<div class="cntp-suggest" id="cntpSuggest"></div>' +
                         '</div>' +
                         '<div class="cntp-shortcuts">' + scHtml + '</div>' +
@@ -42968,11 +43019,16 @@ _VIEWER_DL_JS +
                         sug.classList.add('open');
                     }
                     input.addEventListener('input', () => { sugSel = -1; renderSug(); });
+                    wireSearchSubmission(input, query => {
+                        if (sugSel >= 0 && sugItems[sugSel]) {
+                            sug.classList.remove('open');
+                            sugItems[sugSel].fn();
+                        } else {
+                            chromeNavigate(query);
+                        }
+                    });
                     input.addEventListener('keydown', e => {
-                        if (e.key === 'Enter') {
-                            if (sugSel >= 0 && sugItems[sugSel]) { sug.classList.remove('open'); sugItems[sugSel].fn(); }
-                            else chromeNavigate(input.value);
-                        } else if (e.key === 'ArrowDown') { e.preventDefault(); sugSel = Math.min(sugItems.length - 1, sugSel + 1); renderSug(); }
+                        if (e.key === 'ArrowDown') { e.preventDefault(); sugSel = Math.min(sugItems.length - 1, sugSel + 1); renderSug(); }
                         else if (e.key === 'ArrowUp') { e.preventDefault(); sugSel = Math.max(-1, sugSel - 1); renderSug(); }
                         else if (e.key === 'Escape') { sug.classList.remove('open'); sugSel = -1; }
                     });
@@ -44073,9 +44129,9 @@ _VIEWER_DL_JS +
                         '<button class="gxntp-topbtn" id="gxNtpEasy"><i class="fa-solid fa-sliders"></i>Easy setup</button>' +
                         '</div>' +
                         '<div class="gxntp-logo"><i class="fa-brands fa-opera"></i><span>Opera <b>GX</b></span></div>' +
-                        '<div class="gxntp-search"><i class="fa-solid fa-magnifying-glass"></i>' +
-                        '<input id="gxNtpInput" placeholder="Search the web" autocomplete="off" spellcheck="false">' +
-                        '<button id="gxNtpGo"><i class="fa-solid fa-arrow-right"></i></button></div>' +
+                        '<form class="gxntp-search" id="gxNtpForm" action="javascript:void(0)"><i class="fa-solid fa-magnifying-glass"></i>' +
+                        '<input id="gxNtpInput" placeholder="Search the web" autocomplete="off" spellcheck="false" enterkeyhint="search">' +
+                        '<button type="submit" id="gxNtpGo"><i class="fa-solid fa-arrow-right"></i></button></form>' +
                         '<div class="gxntp-dials">' + dials + '</div>' +
                         '</div></div>';
                     const labels = ntpEl.querySelectorAll('.gx-dial:not(.gx-dial-add) .gxd-label');
@@ -44106,8 +44162,7 @@ _VIEWER_DL_JS +
                         if (!q) return;
                         if (looksLikeUrl(q)) go(q); else go('https://search.brave.com/search?q=' + encodeURIComponent(q));
                     }
-                    inp.addEventListener('keydown', e => { if (e.key === 'Enter') gxNav(); });
-                    ntpEl.querySelector('#gxNtpGo').addEventListener('click', gxNav);
+                    wireSearchSubmission(inp, gxNav);
                     ntpEl.querySelectorAll('.gx-dial[data-gxurl]').forEach(d => {
                         d.addEventListener('click', e => {
                             if (e.target.closest('.gxd-x')) return;
@@ -44647,8 +44702,8 @@ _VIEWER_DL_JS +
                         '<button class="bntp-gear" id="bntpGear" title="Customize Dashboard">' + miSpan('settings') + '</button>' +
                         '<div class="bntp-inner">' +
                         '<div class="bntp-tops">' + tops + '</div>' +
-                        '<div class="bntp-search"><i class="fa-brands fa-brave"></i>' +
-                        '<input id="bntpInput" placeholder="Ask anything, find anything..." autocomplete="off" spellcheck="false"></div>' +
+                        '<form class="bntp-search" action="javascript:void(0)"><i class="fa-brands fa-brave"></i>' +
+                        '<input id="bntpInput" placeholder="Ask anything, find anything..." autocomplete="off" spellcheck="false" enterkeyhint="search"></form>' +
                         '</div>' +
                         (hasCustomWall ? '' :
                             '<div class="bntp-credit"><div class="cr-txt" id="bntpCredit">Background photo — Lorem Picsum</div>' +
@@ -44705,10 +44760,7 @@ _VIEWER_DL_JS +
                     const crBtn = ntpEl.querySelector('#bntpCreditBtn');
                     if (crBtn) crBtn.addEventListener('click', () => createTab('https://picsum.photos'));
                     const binp = ntpEl.querySelector('#bntpInput');
-                    binp.addEventListener('keydown', e => {
-                        if (e.key !== 'Enter') return;
-                        const q = binp.value.trim();
-                        if (!q) return;
+                    wireSearchSubmission(binp, q => {
                         if (looksLikeUrl(q)) go(q); else go('https://search.brave.com/search?q=' + encodeURIComponent(q));
                     });
                     ntpEl.querySelectorAll('.bntp-top[data-burl]').forEach(t => {
@@ -44884,8 +44936,8 @@ _VIEWER_DL_JS +
                         '<div class="fntp">' +
                         '<div class="fntp-bg" id="fntpBg"></div>' +
                         '<button class="fntp-gear" id="fntpGear" title="Personalize new tab">' + miSpan('settings') + '</button>' +
-                        '<div class="fntp-search" id="fntpSearch"><span class="fs-mag"></span>' +
-                        '<input id="fntpInput" placeholder="Search or enter address" autocomplete="off" spellcheck="false"></div>' +
+                        '<form class="fntp-search" id="fntpSearch" action="javascript:void(0)"><span class="fs-mag"></span>' +
+                        '<input id="fntpInput" placeholder="Search or enter address" autocomplete="off" spellcheck="false" enterkeyhint="search"></form>' +
                         '<div class="fntp-shortcuts">' + sc + '</div>' +
                         '</div>';
                     const labels = ntpEl.querySelectorAll('.fntp-sc:not(#fntpAdd) .fsc-label');
@@ -44900,10 +44952,7 @@ _VIEWER_DL_JS +
                         img.addEventListener('load', () => { img.style.display = 'block'; const l = img.parentElement.querySelector('.fsc-letter'); if (l) l.style.display = 'none'; });
                     });
                     const finp = ntpEl.querySelector('#fntpInput');
-                    finp.addEventListener('keydown', e => {
-                        if (e.key !== 'Enter') return;
-                        const q = finp.value.trim();
-                        if (!q) return;
+                    wireSearchSubmission(finp, q => {
                         if (looksLikeUrl(q)) go(q); else go('https://www.google.com/search?client=firefox-b-d&q=' + encodeURIComponent(q));
                     });
                     ntpEl.querySelectorAll('.fntp-sc[data-furl]').forEach(s => {
